@@ -1,0 +1,1009 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لعبة ألغاز الذكاء التفاعلية</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6a11cb;
+            --secondary: #2575fc;
+            --accent: #ff6b6b;
+            --success: #4cd964;
+            --light: #f8f9fa;
+            --dark: #1a1a2e;
+            --card-bg: #ffffff;
+            --text: #333333;
+            --ios-blue: #007AFF;
+            --ios-gray: #8E8E93;
+            --ios-bg: #F2F2F7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* شريط iOS العلوي */
+        .ios-status-bar {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px);
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .ios-time {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .ios-right-icons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .ios-right-icons i {
+            font-size: 14px;
+        }
+
+        .ios-store-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 12px 15px;
+            text-align: center;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 44px;
+            z-index: 999;
+        }
+
+        .ios-store-header h2 {
+            color: var(--ios-blue);
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .container {
+            flex: 1;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 -5px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            position: relative;
+            margin-top: 10px;
+        }
+
+        .header {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            color: white;
+        }
+
+        .header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.1" d="M0,96L48,112C96,128,192,160,288,186.7C384,213,480,235,576,213.3C672,192,768,128,864,128C960,128,1056,192,1152,192C1248,192,1344,128,1392,96L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>');
+            background-size: cover;
+            background-position: center;
+        }
+
+        h1 {
+            font-size: 2.4rem;
+            margin-bottom: 10px;
+            position: relative;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            position: relative;
+        }
+
+        .content {
+            padding: 25px;
+        }
+
+        .game-selection {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .game-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            width: 220px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .game-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+            border-color: var(--primary);
+        }
+
+        .game-icon {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .game-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .game-desc {
+            font-size: 0.85rem;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .game-area {
+            display: none;
+        }
+
+        .puzzle-container {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .puzzle-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .puzzle-title {
+            color: var(--primary);
+            font-weight: 600;
+            font-size: 1.1rem;
+            background: rgba(106, 17, 203, 0.1);
+            padding: 6px 12px;
+            border-radius: 16px;
+        }
+
+        .puzzle-timer {
+            color: var(--accent);
+            font-weight: 600;
+            font-size: 1.1rem;
+            background: rgba(255, 107, 107, 0.1);
+            padding: 6px 12px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .puzzle-text {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            color: var(--dark);
+        }
+
+        .puzzle-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .puzzle-option {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .puzzle-option:hover {
+            background: #f5f5f5;
+            border-color: var(--primary);
+            transform: translateY(-3px);
+        }
+
+        .puzzle-option.selected {
+            background: rgba(106, 17, 203, 0.1);
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(106, 17, 203, 0.15);
+        }
+
+        .puzzle-option.correct {
+            background: rgba(76, 217, 100, 0.15);
+            border-color: var(--success);
+        }
+
+        .puzzle-option.incorrect {
+            background: rgba(255, 107, 107, 0.15);
+            border-color: var(--accent);
+        }
+
+        .puzzle-hint {
+            background: #fff9e6;
+            border-radius: 10px;
+            padding: 12px;
+            margin: 15px 0;
+            text-align: right;
+            border-right: 4px solid #ffd166;
+            display: none;
+        }
+
+        .puzzle-hint i {
+            color: #ff9e00;
+            margin-left: 8px;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+
+        button {
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 24px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(106, 17, 203, 0.3);
+            font-weight: 600;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(106, 17, 203, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            background: #cccccc;
+            color: #666666;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .hint-btn {
+            background: linear-gradient(90deg, #ff9e00 0%, #ff6b6b 100%);
+        }
+
+        .results {
+            display: none;
+            text-align: center;
+            padding: 30px 25px;
+        }
+
+        .results-icon {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            color: var(--success);
+        }
+
+        .score-display {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            background: conic-gradient(var(--success) 0% 70%, #f0f0f0 70% 100%);
+            margin: 0 auto 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .score-inner {
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .score-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--success);
+        }
+
+        .score-total {
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+
+        .message {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            padding: 0 15px;
+            color: var(--dark);
+        }
+
+        .results-stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 25px 0;
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .result-stat {
+            text-align: center;
+        }
+
+        .result-value {
+            font-size: 1.7rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .correct-answers {
+            color: var(--success);
+        }
+
+        .time-taken {
+            color: var(--accent);
+        }
+
+        .puzzles-solved {
+            color: var(--primary);
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--secondary) 100%);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .puzzle-options {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .game-selection {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .game-card {
+                width: 100%;
+                max-width: 300px;
+            }
+            
+            .puzzle-header {
+                flex-direction: column;
+                gap: 12px;
+                align-items: flex-start;
+            }
+            
+            .results-stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .ios-status-bar, .ios-store-header {
+                padding: 10px;
+            }
+        }
+
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .shake {
+            animation: shake 0.5s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .celebration {
+            animation: celebration 0.5s ease-in-out;
+        }
+
+        @keyframes celebration {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body>
+    <!-- شريط حالة iOS -->
+    <div class="ios-status-bar">
+        <div class="ios-time" id="current-time">9:41</div>
+        <div class="ios-right-icons">
+            <i class="fas fa-signal"></i>
+            <i class="fas fa-wifi"></i>
+            <i class="fas fa-battery-full"></i>
+        </div>
+    </div>
+    
+    <!-- شريط iOS Store -->
+    <div class="ios-store-header">
+        <h2>iOS Store Games</h2>
+    </div>
+    
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-puzzle-piece"></i> ألغاز الذكاء التفاعلية</h1>
+            <div class="subtitle">استمتع بتحدي عقلك مع ألغاز ذكاء مسلية ومتنوعة</div>
+        </div>
+        
+        <div class="content">
+            <div class="game-selection" id="game-selection">
+                <div class="game-card" data-game="puzzles">
+                    <div class="game-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div class="game-title">ألغاز ذكاء</div>
+                    <div class="game-desc">اختبر مهاراتك في حل الألغاز المنطقية</div>
+                </div>
+                
+                <div class="game-card" data-game="riddles">
+                    <div class="game-icon">
+                        <i class="fas fa-question-circle"></i>
+                    </div>
+                    <div class="game-title">ألغاز منطقية</div>
+                    <div class="game-desc">تحديات عقلية تحتاج إلى تفكير عميق</div>
+                </div>
+                
+                <div class="game-card" data-game="math">
+                    <div class="game-icon">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <div class="game-title">ألغاز رياضية</div>
+                    <div class="game-desc">ألغاز حسابية لتحدي مهاراتك في الرياضيات</div>
+                </div>
+                
+                <div class="game-card" data-game="pattern">
+                    <div class="game-icon">
+                        <i class="fas fa-shapes"></i>
+                    </div>
+                    <div class="game-title">ألغاز نمطية</div>
+                    <div class="game-desc">اكتشف الأنماط وأكمل التسلسلات</div>
+                </div>
+            </div>
+            
+            <div class="game-area" id="game-area">
+                <div class="progress-bar">
+                    <div class="progress" id="progress"></div>
+                </div>
+                
+                <div class="puzzle-container">
+                    <div class="puzzle-header">
+                        <div class="puzzle-title" id="puzzle-category">ألغاز ذكاء</div>
+                        <div class="puzzle-timer">
+                            <i class="fas fa-clock"></i> <span id="puzzle-timer">30</span> ثانية
+                        </div>
+                    </div>
+                    
+                    <div class="puzzle-text" id="puzzle-text"></div>
+                    
+                    <div class="puzzle-options" id="puzzle-options"></div>
+                    
+                    <div class="puzzle-hint" id="puzzle-hint">
+                        <i class="fas fa-lightbulb"></i>
+                        <span id="hint-text"></span>
+                    </div>
+                    
+                    <div class="navigation">
+                        <button class="hint-btn" id="hint-btn">
+                            <i class="fas fa-lightbulb"></i> مساعدة
+                        </button>
+                        <button id="next-puzzle">
+                            <i class="fas fa-arrow-left"></i> اللغز التالي
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="results" id="results">
+                <div class="results-icon">
+                    <i class="fas fa-trophy"></i>
+                </div>
+                
+                <h2>أحسنت! لقد أنهيت الجولة</h2>
+                
+                <div class="score-display">
+                    <div class="score-inner">
+                        <div class="score-value" id="final-score">0</div>
+                        <div class="score-total">/ 100</div>
+                    </div>
+                </div>
+                
+                <div class="message" id="message"></div>
+                
+                <div class="results-stats">
+                    <div class="result-stat">
+                        <div class="result-value correct-answers" id="correct-answers">0</div>
+                        <div class="stat-label">الألغاز المحلولة</div>
+                    </div>
+                    <div class="result-stat">
+                        <div class="result-value time-taken" id="time-taken">0</div>
+                        <div class="stat-label">ثانية</div>
+                    </div>
+                    <div class="result-stat">
+                        <div class="result-value puzzles-solved" id="puzzles-solved">0</div>
+                        <div class="stat-label">النسبة المئوية</div>
+                    </div>
+                </div>
+                
+                <button id="restart-btn">
+                    <i class="fas fa-redo"></i> جولة جديدة
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // تحديث الوقت الحالي
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.getHours() + ':' + (now.getMinutes() < 10 ? '0' : '') + now.getMinutes();
+            document.getElementById('current-time').textContent = timeString;
+        }
+        
+        // تحديث الوقت كل دقيقة
+        updateTime();
+        setInterval(updateTime, 60000);
+        
+        // قاعدة بيانات الألغاز
+        const puzzles = {
+            puzzles: [
+                {
+                    question: "ما هو الشيء الذي يمشي بلا أرجل ويبكي بلا عيون؟",
+                    options: ["النهر", "السحاب", "الطفل", "الكتاب"],
+                    correctAnswer: 0,
+                    hint: "يتدفق من الجبال إلى البحر"
+                },
+                {
+                    question: "ما هو الشيء الذي يملك أسناناً لكنه لا يعض؟",
+                    options: ["المنشار", "الثعبان", "المشط", "الفأر"],
+                    correctAnswer: 2,
+                    hint: "يستخدمه الناس لترتيب شعرهم"
+                },
+                {
+                    question: "ما هو الشيء الذي يكتب ولا يقرأ؟",
+                    options: ["القلم", "الكتاب", "الطالب", "المعلم"],
+                    correctAnswer: 0,
+                    hint: "أداة كتابة"
+                },
+                {
+                    question: "ما هو الشيء الذي يدور حول البيت دون أن يتحرك؟",
+                    options: ["الباب", "الجدار", "السور", "الطريق"],
+                    correctAnswer: 2,
+                    hint: "يحيط بالمنزل"
+                }
+            ],
+            riddles: [
+                {
+                    question: "أخوك لكنه ليس أخاك، من هو؟",
+                    options: ["أبوك", "ابنك", "أنت", "عمك"],
+                    correctAnswer: 2,
+                    hint: "انظر في المرآة"
+                },
+                {
+                    question: "أخت خالك وليست خالتك، فمن تكون؟",
+                    options: ["أمك", "جدتك", "أختك", "ابنتك"],
+                    correctAnswer: 0,
+                    hint: "أقرب الناس إليك"
+                },
+                {
+                    question: "شيء يمكنك كسره دون لمسه؟",
+                    options: ["الوعد", "الزجاج", "القلب", "البيضة"],
+                    correctAnswer: 0,
+                    hint: "ليس شيئاً مادياً"
+                },
+                {
+                    question: "كلما زاد طوله، كلما قصر؟",
+                    options: ["العمر", "الشمع", "الظل", "النهر"],
+                    correctAnswer: 1,
+                    hint: "يذوب مع الاستخدام"
+                }
+            ],
+            math: [
+                {
+                    question: "إذا كان لديك 5 تفاحات وأخذت منها 3، فكم تفاحة لديك الآن؟",
+                    options: ["2", "3", "5", "8"],
+                    correctAnswer: 1,
+                    hint: "ركز في السؤال جيداً"
+                },
+                {
+                    question: "ما الرقم التالي في التسلسل: 2, 6, 18, 54, ...؟",
+                    options: ["108", "162", "216", "270"],
+                    correctAnswer: 1,
+                    hint: "كل رقم يساوي الرقم السابق مضروباً في 3"
+                },
+                {
+                    question: "أب عمره 45 سنة وعمر ابنه 15 سنة، بعد كم سنة يصبح عمر الأب ضعف عمر ابنه؟",
+                    options: ["10 سنوات", "15 سنة", "20 سنة", "25 سنة"],
+                    correctAnswer: 1,
+                    hint: "استخدم المعادلة: 45 + س = 2(15 + س)"
+                },
+                {
+                    question: "ما هو الرقم الذي إذا ضربته في نفسه وأضفت إليه 5 أصبح 30؟",
+                    options: ["3", "4", "5", "6"],
+                    correctAnswer: 2,
+                    hint: "5 × 5 = 25، 25 + 5 = 30"
+                }
+            ],
+            pattern: [
+                {
+                    question: "ما الرقم التالي في التسلسل: 1, 4, 9, 16, 25, ...؟",
+                    options: ["30", "36", "40", "49"],
+                    correctAnswer: 1,
+                    hint: "هذه مربعات الأعداد: 1², 2², 3², ..."
+                },
+                {
+                    question: "ما الكلمة التالية في التسلسل: سيارة، طائرة، قطار، ...؟",
+                    options: ["دراجة", "سفينة", "حافلة", "طائرة شراعية"],
+                    correctAnswer: 1,
+                    hint: "جميعها وسائل نقل، ما الوسيلة المائية؟"
+                },
+                {
+                    question: "ما الشكل التالي في التسلسل: △, □, ○, △, □, ...؟",
+                    options: ["△", "□", "○", "☆"],
+                    correctAnswer: 2,
+                    hint: "التسلسل يتكرر كل 3 أشكال"
+                },
+                {
+                    question: "ما اللون التالي في التسلسل: أحمر، أزرق، أخضر، أحمر، أزرق، ...؟",
+                    options: ["أحمر", "أزرق", "أخضر", "أصفر"],
+                    correctAnswer: 2,
+                    hint: "التسلسل يتكرر كل 3 ألوان"
+                }
+            ]
+        };
+
+        // عناصر DOM
+        const gameSelectionEl = document.getElementById('game-selection');
+        const gameAreaEl = document.getElementById('game-area');
+        const resultsEl = document.getElementById('results');
+        const puzzleCategoryEl = document.getElementById('puzzle-category');
+        const puzzleTextEl = document.getElementById('puzzle-text');
+        const puzzleOptionsEl = document.getElementById('puzzle-options');
+        const puzzleTimerEl = document.getElementById('puzzle-timer');
+        const hintBtn = document.getElementById('hint-btn');
+        const hintEl = document.getElementById('puzzle-hint');
+        const hintTextEl = document.getElementById('hint-text');
+        const nextPuzzleBtn = document.getElementById('next-puzzle');
+        const restartBtn = document.getElementById('restart-btn');
+        const progressEl = document.getElementById('progress');
+        const finalScoreEl = document.getElementById('final-score');
+        const correctAnswersEl = document.getElementById('correct-answers');
+        const timeTakenEl = document.getElementById('time-taken');
+        const puzzlesSolvedEl = document.getElementById('puzzles-solved');
+        const messageEl = document.getElementById('message');
+
+        // متغيرات اللعبة
+        let currentGame = '';
+        let currentPuzzleIndex = 0;
+        let userAnswers = [];
+        let score = 0;
+        let correctAnswers = 0;
+        let totalTime = 0;
+        let puzzleTimeLimit = 30;
+        let timeLeft = puzzleTimeLimit;
+        let timerInterval;
+        let puzzleStartTime;
+        let hintsUsed = 0;
+
+        // اختيار نوع اللعبة
+        document.querySelectorAll('.game-card').forEach(card => {
+            card.addEventListener('click', () => {
+                currentGame = card.getAttribute('data-game');
+                startGame();
+            });
+        });
+
+        function startGame() {
+            gameSelectionEl.style.display = 'none';
+            gameAreaEl.style.display = 'block';
+            currentPuzzleIndex = 0;
+            userAnswers = [];
+            score = 0;
+            correctAnswers = 0;
+            totalTime = 0;
+            hintsUsed = 0;
+            
+            // تعيين عنوان النوع المختار
+            const gameTitles = {
+                puzzles: "ألغاز ذكاء",
+                riddles: "ألغاز منطقية",
+                math: "ألغاز رياضية",
+                pattern: "ألغاز نمطية"
+            };
+            
+            puzzleCategoryEl.textContent = gameTitles[currentGame];
+            showPuzzle();
+            updateProgress();
+            startTimer();
+        }
+
+        // عرض اللغز الحالي
+        function showPuzzle() {
+            const puzzle = puzzles[currentGame][currentPuzzleIndex];
+            puzzleTextEl.textContent = puzzle.question;
+            
+            // تسجيل وقت بداية اللغز
+            puzzleStartTime = new Date();
+            
+            puzzleOptionsEl.innerHTML = '';
+            puzzle.options.forEach((option, index) => {
+                const optionEl = document.createElement('div');
+                optionEl.className = 'puzzle-option';
+                if (userAnswers[currentPuzzleIndex] === index) {
+                    optionEl.classList.add('selected');
+                }
+                optionEl.textContent = option;
+                optionEl.addEventListener('click', () => selectOption(index));
+                puzzleOptionsEl.appendChild(optionEl);
+            });
+            
+            // إخفاء التلميح وإعادة تفعيل زر المساعدة
+            hintEl.style.display = 'none';
+            hintBtn.disabled = false;
+            
+            updateNavigationButtons();
+        }
+
+        // اختيار إجابة
+        function selectOption(optionIndex) {
+            userAnswers[currentPuzzleIndex] = optionIndex;
+            showPuzzle();
+            
+            // التحقق من الإجابة فوراً
+            checkAnswer(optionIndex);
+        }
+
+        // التحقق من الإجابة
+        function checkAnswer(selectedIndex) {
+            const puzzle = puzzles[currentGame][currentPuzzleIndex];
+            const options = document.querySelectorAll('.puzzle-option');
+            
+            options.forEach((option, index) => {
+                if (index === puzzle.correctAnswer) {
+                    option.classList.add('correct');
+                } else if (index === selectedIndex && index !== puzzle.correctAnswer) {
+                    option.classList.add('incorrect');
+                }
+            });
+            
+            if (selectedIndex === puzzle.correctAnswer) {
+                // حساب النقاط بناءً على الوقت المستغرق والتلميحات المستخدمة
+                const timeSpent = Math.round((new Date() - puzzleStartTime) / 1000);
+                const timeBonus = Math.max(0, 10 - Math.floor(timeSpent / 3));
+                const hintPenalty = hintsUsed * 5;
+                score += 20 + timeBonus - hintPenalty;
+                correctAnswers++;
+                
+                // تأثير الاحتفال
+                puzzleTextEl.classList.add('celebration');
+                setTimeout(() => {
+                    puzzleTextEl.classList.remove('celebration');
+                }, 500);
+            }
+            
+            // تعطيل الخيارات بعد الاختيار
+            options.forEach(option => {
+                option.style.pointerEvents = 'none';
+            });
+            
+            // تفعيل زر اللغز التالي
+            nextPuzzleBtn.disabled = false;
+        }
+
+        // بدء المؤقت
+        function startTimer() {
+            timeLeft = puzzleTimeLimit;
+            updateTimerDisplay();
+            
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    autoNextPuzzle();
+                }
+            }, 1000);
+        }
+
+        // تحديث عرض المؤقت
+        function updateTimerDisplay() {
+            puzzleTimerEl.textContent = timeLeft;
+            
+            // تغيير لون المؤقت عندما يقل الوقت
+            if (timeLeft <= 10) {
+                puzzleTimerEl.parentElement.style.color = 'var(--accent)';
+                puzzleTimerEl.parentElement.classList.add('shake');
+            } else if (timeLeft <= 15) {
+                puzzleTimerEl.parentElement.style.color = 'var(--accent)';
+            } else {
+                puzzleTimerEl.parentElement.style.color = 'var(--accent)';
+                puzzleTimerEl.parentElement.classList.remove('shake');
+            }
+        }
+
+        // الانتقال التلقائي للغز التالي عند انتهاء الوقت
+        function autoNextPuzzle() {
+            nextPuzzle();
+        }
+
+        // الانتقال للغز التالي
+        nextPuzzleBtn.addEventListener('click', nextPuzzle);
+
+        function nextPuzzle() {
+            // احتساب الوقت المستغرق للغز
+            const puzzleEndTime = new Date();
+            const timeSpent = Math.round((puzzleEndTime - puzzleStartTime) / 1000);
+            totalTime += timeSpent;
+            
+            if (currentPuzzleIndex < puzzles[currentGame].length - 1) {
+                currentPuzzleIndex++;
+                showPuzzle();
+                updateProgress();
+                startTimer();
+            } else {
+                endGame();
+            }
+        }
+
+        // عرض تلميح
+        hintBtn.addEventListener('click', showHint);
+
+        function showHint() {
+            const puzzle = puzzles[currentGame][currentPuzzleIndex];
+            hintTextEl.textContent = puzzle.hint;
+            hintEl.style.display = 'block';
+            hintBtn.disabled = true;
+            hintsUsed++;
+            
+            // خصم نقاط لاستخدام التلميح
+            score = Math.max(0, score - 5);
+        }
+
+        // تحديث شريط التقدم
+        function updateProgress() {
+            const progress = ((currentPuzzleIndex + 1) / puzzles[currentGame].length) * 100;
+            progressEl.style.width = `${progress}%`;
+        }
+
+        // تحديث أزرار التنقل
+        function updateNavigationButtons() {
+            nextPuzzleBtn.disabled = true;
+            
+            if (currentPuzzleIndex === puzzles[currentGame].length - 1) {
+                nextPuzzleBtn.innerHTML = '<i class="fas fa-flag-checkered"></i> إنهاء الجولة';
+            } else {
+                nextPuzzleBtn.innerHTML = '<i class="fas fa-arrow-left"></i> اللغز التالي';
+            }
+        }
+
+        // إنهاء اللعبة وعرض النتائج
+        function endGame() {
+            clearInterval(timerInterval);
+            gameAreaEl.style.display = 'none';
+            resultsEl.style.display = 'block';
+            
+            // عرض النتائج
+            finalScoreEl.textContent = score;
+            correctAnswersEl.textContent = `${correctAnswers} / ${puzzles[currentGame].length}`;
+            timeTakenEl.textContent = totalTime;
+            puzzlesSolvedEl.textContent = `${Math.round((correctAnswers / puzzles[currentGame].length) * 100)}%`;
+            
+            // عرض رسالة حسب النتيجة
+            let message = "";
+            if (score >= 80) {
+                message = "مذهل! أنت خبير في حل الألغاز!";
+            } else if (score >= 60) {
+                message = "نتيجة ممتازة! لديك عقل تحليلي رائع!";
+            } else if (score >= 40) {
+                message = "جيد جداً! يمكنك تحسين نتيجتك بالممارسة!";
+            } else {
+                message = "حاول مرة أخرى! الممارسة تصنع العباقرة!";
+            }
+            messageEl.textContent = message;
+            
+            // تحديث دائرة النتيجة
+            const scoreDisplay = document.querySelector('.score-display');
+            const percentage = (score / 100) * 100;
+            scoreDisplay.style.background = `conic-gradient(var(--success) 0% ${percentage}%, #f0f0f0 ${percentage}% 100%)`;
+        }
+
+        // إعادة اللعبة
+        restartBtn.addEventListener('click', () => {
+            resultsEl.style.display = 'none';
+            gameSelectionEl.style.display = 'flex';
+        });
+    </script>
+</body>
+</html>
